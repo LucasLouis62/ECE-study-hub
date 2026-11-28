@@ -1,5 +1,9 @@
-# Course resources folder (PDFs, slides, HTMLs, notebooks, labs)
-ece-bigdata-2026-fall-main/
+# Ignore all course resources (PDFs, HTMLs, slides, notebooks, SQL, images)
+# EXCEPT the lightweight Markdown (.md) files used by the Courses & Labs reader
+ece-bigdata-2026-fall-main/**
+!ece-bigdata-2026-fall-main/**/
+!ece-bigdata-2026-fall-main/**/*.md
+ece-bigdata-2026-fall-main/**/*_files/
 
 # Dependencies & build output
 node_modules/
