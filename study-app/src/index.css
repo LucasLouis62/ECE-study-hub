@@ -1,0 +1,262 @@
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Architectural sharp-rectangle radius scale */
+@theme {
+  --radius-xs: 1px;
+  --radius-sm: 2px;
+  --radius-md: 2px;
+  --radius-lg: 3px;
+  --radius-xl: 3px;
+  --radius-2xl: 4px;
+  --radius-3xl: 4px;
+}
+
+@layer base {
+  body {
+    font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: #e4e7ec;
+    color: #161b22;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .dark body {
+    background-color: #020617;
+    color: #f1f5f9;
+  }
+
+  code, pre, .font-mono {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+}
+
+/* Crisp rectangular chips & progress bars instead of bubbly pills (keep tiny status dots round) */
+.rounded-full:not(.w-1\.5):not(.w-2):not(.w-2\.5):not(.w-3) {
+  border-radius: 2px !important;
+}
+
+/* ==========================================================================
+   Executive Low-Glare Light Mode (reduces harsh pure white, crisp hairlines)
+   ========================================================================== */
+html:not(.dark) .bg-slate-50 {
+  background-color: #e2e6ec !important;
+}
+
+html:not(.dark) .bg-slate-50\/50,
+html:not(.dark) .bg-slate-100\/50,
+html:not(.dark) .bg-slate-100\/70 {
+  background-color: #d9dfe8 !important;
+}
+
+html:not(.dark) .bg-white {
+  background-color: #eff1f5 !important;
+}
+
+html:not(.dark) .bg-white\/85,
+html:not(.dark) .bg-white\/80,
+html:not(.dark) .bg-white\/90 {
+  background-color: rgba(232, 236, 241, 0.94) !important;
+}
+
+html:not(.dark) .bg-slate-100 {
+  background-color: #dfe4ec !important;
+}
+
+html:not(.dark) .bg-slate-200 {
+  background-color: #cfd6e0 !important;
+}
+
+html:not(.dark) .border-slate-200 {
+  border-color: #c5cdd9 !important;
+}
+
+html:not(.dark) .border-slate-100 {
+  border-color: #cfd6e0 !important;
+}
+
+html:not(.dark) .border-slate-300 {
+  border-color: #b4becd !important;
+}
+
+html:not(.dark) .divide-slate-200 > :not(:last-child) {
+  border-color: #c5cdd9 !important;
+}
+
+html:not(.dark) .bg-indigo-50,
+html:not(.dark) .bg-indigo-50\/50,
+html:not(.dark) .bg-indigo-50\/70 {
+  background-color: #dfe4f2 !important;
+}
+
+html:not(.dark) .bg-emerald-50,
+html:not(.dark) .bg-emerald-50\/70 {
+  background-color: #dcebe4 !important;
+}
+
+html:not(.dark) .bg-rose-50,
+html:not(.dark) .bg-rose-50\/70 {
+  background-color: #efe1e3 !important;
+}
+
+html:not(.dark) .bg-amber-50 {
+  background-color: #efe8d8 !important;
+}
+
+html:not(.dark) .shadow-xl,
+html:not(.dark) .shadow-lg {
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08) !important;
+}
+
+/* 3D Flashcard Flip Utilities */
+.perspective-1000 {
+  perspective: 1200px;
+}
+
+.transform-style-3d {
+  transform-style: preserve-3d;
+}
+
+.backface-hidden {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.rotate-y-180 {
+  transform: rotateY(180deg);
+}
+
+/* Syntax highlighting clean dark/light theme */
+.hljs {
+  background: transparent !important;
+  color: inherit;
+}
+
+.hljs-comment,
+.hljs-quote {
+  color: #64748b;
+  font-style: italic;
+}
+
+.hljs-keyword,
+.hljs-selector-tag,
+.hljs-subst {
+  color: #c084fc;
+  font-weight: 500;
+}
+
+.hljs-string,
+.hljs-doctag,
+.hljs-attr {
+  color: #34d399;
+}
+
+.hljs-number,
+.hljs-literal,
+.hljs-variable,
+.hljs-template-variable {
+  color: #fbbf24;
+}
+
+.hljs-title,
+.hljs-section,
+.hljs-function .hljs-title {
+  color: #60a5fa;
+}
+
+.hljs-type,
+.hljs-built_in,
+.hljs-class .hljs-title {
+  color: #38bdf8;
+}
+
+.hljs-meta,
+.hljs-symbol {
+  color: #fb7185;
+}
+
+/* Custom sharp scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(100, 116, 139, 0.38);
+  border-radius: 1px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 116, 139, 0.6);
+}
+
+/* Markdown prose polish (sharp architectural geometry) */
+.prose pre {
+  background-color: #0f172a !important;
+  color: #e2e8f0 !important;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  border-radius: 3px;
+  padding: 1rem 1.25rem;
+  overflow-x: auto;
+}
+
+.prose :not(pre) > code {
+  background-color: rgba(51, 65, 85, 0.11);
+  color: #1e3a8a;
+  padding: 0.12rem 0.32rem;
+  border-radius: 2px;
+  font-weight: 500;
+  font-size: 0.875em;
+}
+
+.dark .prose :not(pre) > code {
+  background-color: rgba(129, 140, 248, 0.16);
+  color: #a5b4fc;
+}
+
+.prose :not(pre) > code::before,
+.prose :not(pre) > code::after {
+  content: "";
+}
+
+.prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  border: 1px solid rgba(100, 116, 139, 0.25);
+}
+
+.prose thead th {
+  background-color: rgba(100, 116, 139, 0.14);
+  padding: 0.65rem 0.85rem;
+  text-align: left;
+  font-weight: 600;
+}
+
+.prose tbody td {
+  padding: 0.6rem 0.85rem;
+  border-top: 1px solid rgba(100, 116, 139, 0.22);
+}
+
+.prose img {
+  border-radius: 2px;
+  border: 1px solid rgba(100, 116, 139, 0.3);
+  background: #f2f4f7;
+  padding: 0.5rem;
+  max-height: 520px;
+  object-fit: contain;
+  margin-left: auto;
+  margin-right: auto;
+  cursor: zoom-in;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+}

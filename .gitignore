@@ -1,0 +1,19 @@
+# Course resources folder (PDFs, slides, HTMLs, notebooks, labs)
+ece-bigdata-2026-fall-main/
+
+# Dependencies & build output
+node_modules/
+study-app/dist/
+study-app/.vite/
+*.tsbuildinfo
+
+# Environment secrets (keep .env.example)
+.env
+.env.local
+.env.*.local
+
+# Logs & OS clutter
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db

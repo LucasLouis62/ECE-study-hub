@@ -1,0 +1,58 @@
+import type { ChapterMeta } from '../../types';
+
+export const DB_CHAPTERS: ChapterMeta[] = [
+  {
+    id: '01.db-relational-model-ddl',
+    number: 1,
+    shortTitle: 'Model & DDL',
+    title: 'Relational Model, DDL, Keys, Views & DML',
+    accent: 'from-amber-500 to-orange-600',
+    badge: 'Module 01',
+    tags: ['DDL vs DML', 'PK / UNIQUE / FK', 'Views', 'Two-Stage DELETE'],
+  },
+  {
+    id: '02.db-advanced-sql-algebra',
+    number: 2,
+    shortTitle: 'SQL & Algebra',
+    title: 'Advanced SQL Queries & Relational Algebra',
+    accent: 'from-orange-500 to-rose-600',
+    badge: 'Module 02',
+    tags: ['3-Valued Logic', 'Joins & Anti-Joins', 'Division / Subqueries', 'GROUP BY & Bags'],
+  },
+  {
+    id: '03.db-constraints-triggers',
+    number: 3,
+    shortTitle: 'Constraints',
+    title: 'Constraints, Assertions & Triggers',
+    accent: 'from-rose-500 to-pink-600',
+    badge: 'Module 03',
+    tags: ['CASCADE / SET NULL', 'CHECK & NULL', 'Assertions', 'ECA Triggers'],
+  },
+  {
+    id: '04.db-transactions-isolation',
+    number: 4,
+    shortTitle: 'Transactions',
+    title: 'Transactions, Isolation Levels, Deadlocks & JDBC',
+    accent: 'from-sky-500 to-blue-600',
+    badge: 'Module 04',
+    tags: ['ACID', 'Dirty / Fuzzy / Phantom', '4 Isolation Levels', 'Deadlocks & JDBC'],
+  },
+  {
+    id: '05.db-sql-psm-procedures',
+    number: 5,
+    shortTitle: 'SQL/PSM',
+    title: 'SQL/PSM: Stored Procedures, Functions & Cursors',
+    accent: 'from-teal-500 to-emerald-600',
+    badge: 'Module 05',
+    tags: ['IN / OUT / INOUT', 'Cursors', 'SQLSTATE 02000', 'MySQL Handlers'],
+  },
+  {
+    id: '06.db-oracle-plsql',
+    number: 6,
+    shortTitle: 'Oracle PL/SQL',
+    title: 'Oracle PL/SQL: Triggers, %TYPE, %ROWTYPE & Cursors',
+    accent: 'from-red-500 to-amber-600',
+    badge: 'Module 06',
+    tags: [':NEW / :OLD', 'FK-Chain Limit', '%TYPE / %ROWTYPE', 'EXIT WHEN %NOTFOUND'],
+  },
+];
