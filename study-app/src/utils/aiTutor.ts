@@ -1,4 +1,5 @@
-import type { ChatMessage, CourseFile, SubjectBundle } from '../types';
+import type { AIProvider, ChatMessage, CourseFile, SubjectBundle } from '../types';
+import { AI_PROVIDERS, callLLM } from './llmClient';
 
 interface DocChunk {
   fileId: string;
@@ -10,7 +11,7 @@ interface DocChunk {
   lower: string;
 }
 
-const chunkCacheBySubject = new Map<string, DocChunk[]>();
+const chunkCacheBySubject = new Map<string, { sig: string; chunks: DocChunk[] }>();
 
 const STOP_WORDS = new Set([
   'the', 'is', 'are', 'was', 'were', 'a', 'an', 'and', 'or', 'of', 'to', 'in', 'on', 'for',
@@ -30,8 +31,9 @@ function tokenize(text: string): string[] {
 }
 
 function buildChunks(subjectId: string, files: CourseFile[]): DocChunk[] {
+  const sig = `${files.length}:${files.map((f) => f.id).join(',')}`;
   const existing = chunkCacheBySubject.get(subjectId);
-  if (existing) return existing;
+  if (existing && existing.sig === sig) return existing.chunks;
   const chunks: DocChunk[] = [];
 
   for (const file of files) {
@@ -60,7 +62,7 @@ function buildChunks(subjectId: string, files: CourseFile[]): DocChunk[] {
     }
   }
 
-  chunkCacheBySubject.set(subjectId, chunks);
+  chunkCacheBySubject.set(subjectId, { sig, chunks });
   return chunks;
 }
 
@@ -123,7 +125,7 @@ export function buildContextPrompt(
     )
     .join('\n\n---\n\n');
 
-  return `Course context from ECE ${subjectName}:\n\n${ctx}\n\nStudent question: ${question}`;
+  return `Course context from ${subjectName}:\n\n${ctx}\n\nStudent question: ${question}`;
 }
 
 export function generateOfflineAnswer(
@@ -161,14 +163,14 @@ export function generateOfflineAnswer(
         `I couldn't find an exact keyword match in the offline index for **"${question}"**.\n\n` +
         `### Tips:\n` +
         `- Try specific terms from **${subject.name}** (${subject.topics.join(', ')}).\n` +
-        `- Or add your **free Google Gemini API key** above for full conversational AI tutoring grounded in all ${subject.chapters.length} modules!`,
+        `- Or connect **Gemini (free tier), ChatGPT, or Claude** via **API Settings** above for full conversational AI tutoring!`,
       sources: [],
     };
   }
 
   const lines: string[] = [];
   lines.push(
-    `Here is what your **ECE ${subject.name}** courses say about this *(Offline Smart Search — connect a Gemini API key for full conversational tutoring)*:\n`
+    `Here is what your **${subject.name}** courses say about this *(Offline Smart Search — connect Gemini, ChatGPT, or Claude for conversational AI tutoring)*:\n`
   );
 
   if (matchedCards.length > 0) {
@@ -216,21 +218,32 @@ export function generateOfflineAnswer(
   return { content: lines.join('\n'), sources };
 }
 
-export async function askGeminiTutor(params: {
+export async function askCourseTutor(params: {
   subject: SubjectBundle;
   question: string;
   history: ChatMessage[];
   files: CourseFile[];
+  provider: AIProvider;
   apiKey: string;
   model: string;
-  useServerProxy: boolean;
+  useGeminiServerProxy: boolean;
   preferChapterId?: string;
 }): Promise<{
   content: string;
   sources: { title: string; chapterTitle: string; fileId: string }[];
-  mode: 'gemini' | 'offline';
+  mode: AIProvider | 'offline';
 }> {
-  const { subject, question, history, files, apiKey, model, useServerProxy, preferChapterId } = params;
+  const {
+    subject,
+    question,
+    history,
+    files,
+    provider,
+    apiKey,
+    model,
+    useGeminiServerProxy,
+    preferChapterId,
+  } = params;
   const chunks = retrieveRelevantChunks(subject.id, question, files, 5, preferChapterId);
 
   const seen = new Set<string>();
@@ -246,75 +259,41 @@ export async function askGeminiTutor(params: {
       fileId: c.fileId,
     }));
 
-  if (!apiKey.trim() && !useServerProxy) {
+  if (!apiKey.trim() && !(provider === 'gemini' && useGeminiServerProxy)) {
     const offline = generateOfflineAnswer(subject, question, files, preferChapterId);
     return { ...offline, mode: 'offline' };
   }
 
-  const systemInstruction = `You are an expert academic tutor helping an ECE ING4 student prepare for their "${subject.name}" exam.
+  const systemPrompt = `You are an expert academic tutor (${AI_PROVIDERS[provider].name}) helping a student prepare for their "${subject.name}" exam.
 Your answers MUST be grounded in the student's actual course materials provided in context (${subject.chapters.length} modules: ${subject.chapters.map((c) => c.title).join(', ')}).
 
 Guidelines:
-- Be concise, structured, and exam-focused (use bullet points, bold key terms, short comparison tables or SQL/Python/YAML/DAX snippets when helpful).
+- Be concise, structured, and exam-focused (use bullet points, bold key terms, short comparison tables or code/SQL snippets when helpful).
 - Explicitly cite which Module(s) the information comes from.
 - Highlight common exam traps or nuances when relevant.
 - Reply in the same language the student asks in (English or French).`;
 
   const recentHistory = history.slice(-6).map((m) => ({
-    role: m.role === 'user' ? 'user' : 'model',
-    parts: [{ text: m.content }],
+    role: m.role,
+    content: m.content,
   }));
 
   const currentUserPrompt = buildContextPrompt(subject.name, question, chunks);
 
-  const payload = {
-    system_instruction: {
-      parts: [{ text: systemInstruction }],
-    },
-    contents: [
-      ...recentHistory,
-      {
-        role: 'user',
-        parts: [{ text: currentUserPrompt }],
-      },
-    ],
-    generationConfig: {
-      temperature: 0.35,
-      maxOutputTokens: 2048,
-    },
-  };
-
-  let response: Response;
-  if (apiKey.trim()) {
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey.trim())}`;
-    response = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-    });
-  } else {
-    response = await fetch('/api/gemini/chat', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ model, payload }),
-    });
-  }
-
-  if (!response.ok) {
-    const errText = await response.text();
-    throw new Error(`Gemini API error (${response.status}): ${errText.slice(0, 300)}`);
-  }
-
-  const data = (await response.json()) as {
-    candidates?: { content?: { parts?: { text?: string }[] } }[];
-  };
-  const answer =
-    data.candidates?.[0]?.content?.parts?.map((p) => p.text || '').join('') ||
-    'No response generated by Gemini.';
+  const answer = await callLLM({
+    provider,
+    apiKey,
+    model,
+    systemPrompt,
+    messages: [...recentHistory, { role: 'user', content: currentUserPrompt }],
+    temperature: 0.35,
+    maxTokens: 2048,
+    useGeminiServerProxy,
+  });
 
   return {
     content: answer,
     sources,
-    mode: 'gemini',
+    mode: provider,
   };
 }

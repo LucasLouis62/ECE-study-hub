@@ -170,7 +170,7 @@ export const DS_SUMMARIES_FR: ChapterSummary[] = [
     keyTakeaways: [
       'Sans fonction d\'activation non linéaire, empiler des couches équivaut à une simple régression linéaire (impossible de séparer `make_moons` !).',
       'Activations : **ReLU** (`max(0, x)`) domine les couches cachées (rapide + évite le vanishing gradient) ; **Sigmoïde** `(0,1)` en sortie binaire ; **Softmax** en classification multi-classes ; **Tanh** `(-1,1)`.',
-      'La rétropropagation (backpropagation) propage le **gradient de la perte ($\partial L / \partial w$)** couche par couche via la règle de la chaîne.',
+      'La rétropropagation (backpropagation) propage le **gradient de la perte ($\\partial L / \\partial w$)** couche par couche via la règle de la chaîne.',
       'Optimiseurs : SGD → Momentum → RMSprop → **Adam** (combine Momentum + taux adaptatif RMSprop — choix par défaut). Pertes : **MSE** (régression) vs **Cross-Entropy** (classification).',
       'Régularisation (signal d\'overfitting : train loss baisse, val loss remonte) : **Dropout** (désactive aléatoirement des neurones), **L1/L2**, **BatchNorm**, **Early Stopping**.',
       'Calcul des paramètres d\'une couche Dense : `nb_entrées × nb_sorties + nb_sorties (biais)` — ex. MLP `2 → 16 → 16 → 1` = `48 + 272 + 17 = 337` paramètres !',
@@ -253,7 +253,7 @@ export const DS_SUMMARIES_FR: ChapterSummary[] = [
       'K-Means (4 étapes) : (1) Choisir k centroïdes aléatoires → (2) Assigner chaque point au centroïde le plus proche → (3) Recalculer chaque centroïde (**moyenne du cluster**) → (4) Répéter jusqu\'à convergence.',
       'PCA : axes orthogonaux maximisant la variance expliquée (**PC1** = variance max) ; conserver les composantes expliquant **~90% de la variance totale**.',
       'Cycle MLOps continu : Entraînement → Validation → Déploiement (API REST / Docker / K8s) → Monitoring → Ré-entraînement. Versioning : **MLflow, DVC**.',
-      '**Data Drift** = la distribution des variables d\'entrée ($X$) change ; **Concept Drift** = la relation entre variables et cible ($X \to y$) change !',
+      '**Data Drift** = la distribution des variables d\'entrée ($X$) change ; **Concept Drift** = la relation entre variables et cible ($X \\to y$) change !',
       'RGPD (4 principes) : Minimisation, Finalité, Droits d\'accès/rectification/effacement, **Explicabilité** des décisions automatisées.',
       'AI Act européen (4 niveaux) : **Inacceptable** (interdit : scoring social), **Haut risque** (audit + supervision humaine : **crédit, RH, santé**), **Risque limité** (transparence : chatbots), **Risque minimal**.',
       '4 types de biais : Sélection, Historique, Mesure, Agrégation. Équité : **Demographic Parity** (même taux de prédictions positives entre groupes) vs **Equal Opportunity** (même taux de Vrais Positifs / Recall). Outils : **Fairlearn, IBM AI Fairness 360, What-If Tool**.',
@@ -282,7 +282,7 @@ export const DS_SUMMARIES_FR: ChapterSummary[] = [
       },
     ],
     examTraps: [
-      'Data Drift vs Concept Drift : Changement de distribution des entrées $X$ = **Data Drift** ; changement de la relation $X \to y$ = **Concept Drift** !',
+      'Data Drift vs Concept Drift : Changement de distribution des entrées $X$ = **Data Drift** ; changement de la relation $X \\to y$ = **Concept Drift** !',
       'Demographic Parity vs Equal Opportunity : Demographic Parity égalise le **taux de prédictions positives** ; Equal Opportunity égalise le **taux de vrais positifs (Recall)** entre groupes protégés.',
       'Le scoring crédit et le recrutement sont classés **Haut risque** par l\'AI Act (et NON Inacceptable — le scoring social est Inacceptable).',
     ],

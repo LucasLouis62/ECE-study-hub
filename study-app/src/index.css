@@ -255,6 +255,22 @@ html:not(.dark) .shadow-lg {
   cursor: zoom-in;
 }
 
+/* KaTeX math readability & safe horizontal scrolling for wide equations */
+.katex {
+  font-size: 1.04em;
+}
+
+.katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.45rem 0.25rem;
+  margin: 0.9rem 0 !important;
+}
+
+.prose table .katex {
+  font-size: 0.98em;
+}
+
 @media print {
   .no-print {
     display: none !important;

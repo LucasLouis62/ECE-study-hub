@@ -11,6 +11,7 @@ import {
   Zap,
 } from 'lucide-react';
 import type { SubjectBundle } from '../types';
+import { MathText } from './MathText';
 
 interface SummariesViewProps {
   subject: SubjectBundle;
@@ -185,7 +186,7 @@ export const SummariesView: React.FC<SummariesViewProps> = ({
                   </div>
                 </div>
                 <p className="mt-3 text-sm md:text-base text-white/95 leading-relaxed max-w-4xl">
-                  {summary.tldr}
+                  <MathText text={summary.tldr} />
                 </p>
               </div>
 
@@ -205,7 +206,7 @@ export const SummariesView: React.FC<SummariesViewProps> = ({
                         <span className="font-mono text-xs font-bold text-indigo-500 mt-0.5">
                           0{idx + 1}
                         </span>
-                        <span>{item}</span>
+                        <span><MathText text={item} /></span>
                       </li>
                     ))}
                   </ul>
@@ -225,7 +226,7 @@ export const SummariesView: React.FC<SummariesViewProps> = ({
                         {block.points.map((pt, pIdx) => (
                           <li key={pIdx} className="flex gap-2 leading-relaxed">
                             <span className="text-indigo-500 font-bold">•</span>
-                            <span>{pt}</span>
+                            <span><MathText text={pt} /></span>
                           </li>
                         ))}
                       </ul>
@@ -262,7 +263,7 @@ export const SummariesView: React.FC<SummariesViewProps> = ({
                                         ci === 0 ? 'font-semibold text-slate-900 dark:text-slate-100' : 'text-slate-700 dark:text-slate-300'
                                       }`}
                                     >
-                                      {cell}
+                                      <MathText text={cell} />
                                     </td>
                                   ))}
                                 </tr>
@@ -306,7 +307,7 @@ export const SummariesView: React.FC<SummariesViewProps> = ({
                     {summary.examTraps.map((trap, idx) => (
                       <li key={idx} className="flex gap-2 leading-relaxed">
                         <span className="font-bold text-rose-500">!</span>
-                        <span>{trap}</span>
+                        <span><MathText text={trap} /></span>
                       </li>
                     ))}
                   </ul>

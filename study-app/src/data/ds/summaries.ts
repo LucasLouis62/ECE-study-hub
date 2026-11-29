@@ -170,7 +170,7 @@ export const DS_SUMMARIES_EN: ChapterSummary[] = [
     keyTakeaways: [
       'Without a non-linear activation function, stacking hidden layers collapses into a single linear regression (cannot separate non-linear data like `make_moons`!).',
       'Activations: **ReLU** (`max(0, x)`) dominates hidden layers (fast + avoids vanishing gradient); **Sigmoid** `(0,1)` for binary output; **Softmax** (sums to 1) for multi-class output; **Tanh** `(-1,1)`.',
-      'Backpropagation propagates the **gradient of the loss ($\partial L / \partial w$)** backward via the chain rule to update weights.',
+      'Backpropagation propagates the **gradient of the loss ($\\partial L / \\partial w$)** backward via the chain rule to update weights.',
       'Optimizers: SGD → Momentum (smooths oscillations) → RMSprop (per-param learning rate) → **Adam** (combines Momentum + RMSprop — default choice). Loss: **MSE** (regression) vs. **Cross-Entropy** (classification).',
       'Regularization (when train loss falls but val loss rises): **Dropout** (randomly deactivates neurons), **L1/L2** (penalizes large weights), **BatchNorm** (stabilizes activations), **Early Stopping** (stops when val loss stops improving).',
       'Parameter count formula per Dense layer: `in_features × out_features + out_features (biases)` — e.g., MLP `2 → 16 → 16 → 1` = `(2×16+16)+(16×16+16)+(16×1+1) = 48 + 272 + 17 = 337`!',
@@ -253,7 +253,7 @@ export const DS_SUMMARIES_EN: ChapterSummary[] = [
       'K-Means (4 steps): (1) Init k random centroids → (2) Assign each point to nearest centroid → (3) Recompute centroid as **cluster mean** → (4) Repeat until convergence.',
       'PCA: finds orthogonal principal components where **PC1 maximizes explained variance**; keep enough components to capture **~90% of total variance**.',
       'MLOps continuous loop: Training → Validation → Serving (REST API / Docker / K8s) → Monitoring → Re-training. Experiment/artifact versioning: **MLflow, DVC**.',
-      '**Data Drift** = input feature distribution ($X$) changes; **Concept Drift** = relationship between inputs and target ($X \to y$) changes!',
+      '**Data Drift** = input feature distribution ($X$) changes; **Concept Drift** = relationship between inputs and target ($X \\to y$) changes!',
       'GDPR 4 principles: Minimization, Purpose limitation, Right of access/rectification/erasure, **Explainability** of automated decisions.',
       'EU AI Act 4 risk levels: **Unacceptable** (banned: social scoring), **High Risk** (strict audit + human oversight: **credit scoring, HR recruitment, healthcare**), **Limited Risk** (transparency: chatbots), **Minimal Risk** (no obligation).',
       '4 Bias types: Selection, Historical, Measurement, Aggregation. Fairness: **Demographic Parity** (equal positive prediction rate across groups) vs. **Equal Opportunity** (equal True Positive Rate / Recall across groups). Tools: **Fairlearn, IBM AI Fairness 360, What-If Tool**.',
@@ -282,7 +282,7 @@ export const DS_SUMMARIES_EN: ChapterSummary[] = [
       },
     ],
     examTraps: [
-      'Data Drift vs. Concept Drift: Input distribution shifts = **Data Drift**; the true rule mapping $X \to y$ shifts = **Concept Drift**!',
+      'Data Drift vs. Concept Drift: Input distribution shifts = **Data Drift**; the true rule mapping $X \\to y$ shifts = **Concept Drift**!',
       'Demographic Parity vs. Equal Opportunity: Demographic Parity equalizes **positive prediction rate**; Equal Opportunity equalizes **True Positive Rate (Recall)** across protected groups.',
       'Credit scoring & recruitment are **High Risk** under the EU AI Act (NOT Unacceptable — social scoring is Unacceptable!).',
     ],

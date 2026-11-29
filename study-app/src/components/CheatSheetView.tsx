@@ -7,6 +7,91 @@ interface CheatSheetViewProps {
 }
 
 export const CheatSheetView: React.FC<CheatSheetViewProps> = ({ subject }) => {
+  if (subject.isCustom) {
+    const allTraps = subject.summariesEn.flatMap((s) =>
+      s.examTraps.map((trap) => ({ mod: s.chapterNumber, title: s.title, trap }))
+    );
+    const allSnippets = subject.summariesEn.flatMap((s) =>
+      (s.snippets || []).map((sn) => ({ mod: s.chapterNumber, ...sn }))
+    );
+
+    return (
+      <div className="space-y-6">
+        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-sm p-5 flex flex-wrap items-center justify-between gap-4 no-print">
+          <div>
+            <h1 className="text-2xl font-bold tracking-tight">{subject.name} — Exam Survival Cheat Sheet</h1>
+            <p className="text-sm text-slate-500 dark:text-slate-400">
+              Auto-compiled 1-page reference across all {subject.chapters.length} custom modules stored in IndexedDB.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => window.print()}
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xs bg-slate-900 dark:bg-indigo-600 hover:bg-slate-800 dark:hover:bg-indigo-500 text-white text-xs font-semibold transition cursor-pointer"
+          >
+            <Printer className="w-4 h-4" /> Print Cheat Sheet
+          </button>
+        </div>
+
+        <section className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {subject.summariesEn.map((s) => (
+            <div
+              key={s.chapterId}
+              className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-sm p-4 space-y-2"
+            >
+              <div className="text-[11px] font-mono uppercase font-bold text-indigo-600 dark:text-indigo-400">
+                Module {String(s.chapterNumber).padStart(2, '0')} · {s.title}
+              </div>
+              <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">{s.tldr}</p>
+              {s.keyTakeaways.length > 0 && (
+                <ul className="text-xs text-slate-600 dark:text-slate-400 list-disc list-inside space-y-1 pt-1">
+                  {s.keyTakeaways.slice(0, 4).map((k, idx) => (
+                    <li key={idx}>{k}</li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          ))}
+        </section>
+
+        {allSnippets.length > 0 && (
+          <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-sm p-5 space-y-3">
+            <h2 className="text-sm font-bold flex items-center gap-2">
+              <Terminal className="w-4 h-4 text-indigo-500" /> Key Formulas &amp; Code Snippets
+            </h2>
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+              {allSnippets.slice(0, 6).map((sn, idx) => (
+                <div key={idx} className="space-y-1">
+                  <div className="text-[11px] font-mono font-bold text-slate-500">
+                    M{String(sn.mod).padStart(2, '0')} · {sn.title}
+                  </div>
+                  <pre className="p-3 rounded-xs bg-slate-950 text-slate-200 text-xs font-mono overflow-x-auto">
+                    <code>{sn.code}</code>
+                  </pre>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {allTraps.length > 0 && (
+          <section className="bg-rose-50 dark:bg-rose-950/25 border border-rose-200 dark:border-rose-900/60 rounded-sm p-6 space-y-3">
+            <h2 className="text-base font-bold flex items-center gap-2 text-rose-700 dark:text-rose-400">
+              <AlertOctagon className="w-5 h-5" /> Exam Traps to Watch Out For
+            </h2>
+            <ol className="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs md:text-sm text-rose-950 dark:text-rose-200 list-decimal list-inside">
+              {allTraps.slice(0, 10).map((t, idx) => (
+                <li key={idx}>
+                  <strong>M{String(t.mod).padStart(2, '0')}:</strong> {t.trap}
+                </li>
+              ))}
+            </ol>
+          </section>
+        )}
+      </div>
+    );
+  }
+
   if (subject.id === 'data-visualization') {
     return (
       <div className="space-y-6">

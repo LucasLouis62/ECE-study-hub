@@ -29,8 +29,16 @@ import {
   saveTheme,
   type AISettings,
 } from './utils/storage';
-import { ACTIVE_SUBJECTS, SUBJECT_BY_ID } from './data/subjects';
+import { ACTIVE_SUBJECTS } from './data/subjects';
+import {
+  deleteCustomCourse,
+  exportCoursePackToFile,
+  hydrateCustomCourseFiles,
+  loadAllCustomCourses,
+  type CustomCourseRecord,
+} from './utils/customCoursesDb';
 import { SubjectsPortalView } from './components/SubjectsPortalView';
+import { AddCourseModal } from './components/AddCourseModal';
 import { DashboardView } from './components/DashboardView';
 import { MarkdownReaderView } from './components/MarkdownReaderView';
 import { SummariesView } from './components/SummariesView';
@@ -65,6 +73,10 @@ export default function App() {
   const [frenchMode, setFrenchMode] = useState<boolean>(() => loadFrenchMode());
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [addCourseOpen, setAddCourseOpen] = useState(false);
+
+  // User-uploaded custom courses stored in IndexedDB
+  const [customRecords, setCustomRecords] = useState<CustomCourseRecord[]>([]);
 
   // AI Tutor state (chat history per subject!)
   const [aiSettings, setAiSettings] = useState<AISettings>(() => loadAISettings());
@@ -72,12 +84,29 @@ export default function App() {
   const [chatsBySubject, setChatsBySubject] = useState<Record<string, ChatMessage[]>>({});
   const [pendingPrompt, setPendingPrompt] = useState<{ text: string; chapterId?: string } | null>(null);
 
-  const activeSubject = activeSubjectId ? SUBJECT_BY_ID[activeSubjectId] : null;
+  useEffect(() => {
+    void loadAllCustomCourses().then((records) => setCustomRecords(records));
+  }, []);
+
+  const allSubjects = useMemo(
+    () => [...ACTIVE_SUBJECTS, ...customRecords.map((r) => r.subject)],
+    [customRecords]
+  );
+
+  const allCourseFiles = useMemo(() => {
+    const customFiles = customRecords.flatMap((r) => hydrateCustomCourseFiles(r));
+    return [...courseFiles, ...customFiles];
+  }, [customRecords]);
+
+  const activeSubject = useMemo(
+    () => (activeSubjectId ? allSubjects.find((s) => s.id === activeSubjectId) ?? null : null),
+    [activeSubjectId, allSubjects]
+  );
 
   const subjectFiles = useMemo(() => {
     if (!activeSubjectId) return [];
-    return courseFiles.filter((f) => f.subjectId === activeSubjectId);
-  }, [activeSubjectId]);
+    return allCourseFiles.filter((f) => f.subjectId === activeSubjectId);
+  }, [activeSubjectId, allCourseFiles]);
 
   useEffect(() => {
     saveProgress(progress);
@@ -114,9 +143,9 @@ export default function App() {
   }, [activeSubject]);
 
   const handleOpenSubject = (subjectId: string) => {
-    const subj = SUBJECT_BY_ID[subjectId];
+    const subj = allSubjects.find((s) => s.id === subjectId);
     if (!subj || subj.status !== 'active') return;
-    const files = courseFiles.filter((f) => f.subjectId === subjectId);
+    const files = allCourseFiles.filter((f) => f.subjectId === subjectId);
     const defaultFile = files.find((f) => f.chapterNumber === 1 && f.kind === 'course') || files[0];
     setActiveSubjectId(subjectId);
     setActiveTab('dashboard');
@@ -126,6 +155,31 @@ export default function App() {
     setMcqChapterId('all');
     setMobileNavOpen(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleCourseCreated = (record: CustomCourseRecord) => {
+    setCustomRecords((prev) => [...prev.filter((r) => r.id !== record.id), record]);
+    const hydrated = hydrateCustomCourseFiles(record);
+    setActiveSubjectId(record.id);
+    setActiveTab('dashboard');
+    setSelectedFileId(hydrated[0]?.id || '');
+    setSelectedChapterId(record.subject.chapters[0]?.id || '');
+    setFlashcardChapterId('all');
+    setMcqChapterId('all');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleDeleteCustomCourse = async (subjectId: string) => {
+    await deleteCustomCourse(subjectId);
+    setCustomRecords((prev) => prev.filter((r) => r.id !== subjectId));
+    if (activeSubjectId === subjectId) {
+      setActiveSubjectId(null);
+    }
+  };
+
+  const handleExportCustomCourse = (subjectId: string) => {
+    const rec = customRecords.find((r) => r.id === subjectId);
+    if (rec) exportCoursePackToFile(rec);
   };
 
   const handleNavigate = (tab: ActiveTab, chapterId?: string, fileId?: string) => {
@@ -250,7 +304,7 @@ export default function App() {
                   ECE Study Hub
                 </div>
                 <div className="text-[10px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400 whitespace-nowrap">
-                  {activeSubject ? activeSubject.shortName : '5 Exam Subjects'}
+                  {activeSubject ? activeSubject.shortName : `${allSubjects.length} Exam Subjects`}
                 </div>
               </div>
             </button>
@@ -270,9 +324,9 @@ export default function App() {
                   onChange={(e) => handleOpenSubject(e.target.value)}
                   className="h-8 text-xs font-semibold px-2.5 rounded-xs bg-slate-100 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 focus:outline-none focus:border-indigo-500 cursor-pointer max-w-[210px] truncate"
                 >
-                  {ACTIVE_SUBJECTS.map((s) => (
+                  {allSubjects.map((s) => (
                     <option key={s.id} value={s.id}>
-                      {s.name}
+                      {s.isCustom ? `★ ${s.name}` : s.name}
                     </option>
                   ))}
                 </select>
@@ -371,9 +425,9 @@ export default function App() {
               onChange={(e) => handleOpenSubject(e.target.value)}
               className="text-xs font-semibold px-2 py-1 rounded-xs bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
             >
-              {ACTIVE_SUBJECTS.map((s) => (
+              {allSubjects.map((s) => (
                 <option key={s.id} value={s.id}>
-                  {s.name}
+                  {s.isCustom ? `★ ${s.name}` : s.name}
                 </option>
               ))}
             </select>
@@ -402,11 +456,15 @@ export default function App() {
       <main className="flex-1 w-full max-w-[1440px] mx-auto px-4 sm:px-6 py-5">
         {!activeSubject ? (
           <SubjectsPortalView
-            allFiles={courseFiles}
+            subjects={allSubjects}
+            allFiles={allCourseFiles}
             progress={progress}
             frenchMode={frenchMode}
             onUpdateExamDate={(examDate) => setProgress((p) => ({ ...p, examDate }))}
             onSelectSubject={handleOpenSubject}
+            onOpenAddCourse={() => setAddCourseOpen(true)}
+            onDeleteCustomCourse={(id) => void handleDeleteCustomCourse(id)}
+            onExportCustomCourse={handleExportCustomCourse}
           />
         ) : (
           <>
@@ -505,6 +563,13 @@ export default function App() {
           onNavigate={handleNavigate}
         />
       )}
+
+      <AddCourseModal
+        open={addCourseOpen}
+        onClose={() => setAddCourseOpen(false)}
+        frenchMode={frenchMode}
+        onCourseCreated={handleCourseCreated}
+      />
     </div>
   );
 }

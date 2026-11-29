@@ -420,7 +420,7 @@ export function courseFilesPlugin(courseRootDir: string): Plugin {
             model?: string;
             payload?: unknown;
           };
-          const model = body.model || 'gemini-2.5-flash';
+          const model = body.model || 'gemini-3.6-flash';
           const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(serverKey)}`;
           const response = await fetch(apiUrl, {
             method: 'POST',

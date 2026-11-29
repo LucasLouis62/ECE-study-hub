@@ -11,6 +11,7 @@ import {
   Keyboard,
 } from 'lucide-react';
 import type { CardRating, Flashcard, FlashcardProgress, SubjectBundle } from '../types';
+import { MathText } from './MathText';
 
 interface FlashcardsViewProps {
   subject: SubjectBundle;
@@ -279,7 +280,7 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
                     Question
                   </p>
                   <h2 className="text-xl md:text-2xl font-bold leading-snug text-slate-900 dark:text-slate-100 max-w-2xl mx-auto">
-                    {currentCard.front}
+                    <MathText text={currentCard.front} />
                   </h2>
                 </div>
 
@@ -311,11 +312,11 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
 
                 <div className="my-auto py-4 overflow-y-auto max-h-56 space-y-3">
                   <div className="text-sm md:text-base leading-relaxed whitespace-pre-line text-slate-100">
-                    {currentCard.back}
+                    <MathText text={currentCard.back} />
                   </div>
                   {currentCard.tip && (
                     <div className="p-3 rounded-xl bg-amber-400/15 border border-amber-400/30 text-amber-200 text-xs leading-relaxed">
-                      <strong>Exam Tip:</strong> {currentCard.tip}
+                      <strong>Exam Tip:</strong> <MathText text={currentCard.tip} />
                     </div>
                   )}
                 </div>

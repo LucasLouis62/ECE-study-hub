@@ -1,9 +1,11 @@
-import type { StudyProgressState } from '../types';
+import type { AIProvider, StudyProgressState } from '../types';
 
 const STORAGE_KEY = 'ece_bigdata_study_progress_v1';
-const AI_SETTINGS_KEY = 'ece_bigdata_ai_settings_v1';
+const AI_SETTINGS_KEY = 'ece_bigdata_ai_settings_v2';
+const LEGACY_AI_SETTINGS_KEY = 'ece_bigdata_ai_settings_v1';
 const THEME_KEY = 'ece_bigdata_theme_v1';
 const FRENCH_MODE_KEY = 'ece_bigdata_french_mode_v1';
+const ONBOARDING_SEEN_KEY = 'ece_study_hub_course_onboarding_v1';
 
 function defaultExamDate(): string {
   const d = new Date();
@@ -65,21 +67,82 @@ export function saveProgress(state: StudyProgressState): void {
 }
 
 export interface AISettings {
-  apiKey: string;
-  model: string;
+  provider: AIProvider;
+  keys: Record<AIProvider, string>;
+  models: Record<AIProvider, string>;
+}
+
+export const DEFAULT_MODELS: Record<AIProvider, string> = {
+  gemini: 'gemini-3.6-flash',
+  openai: 'gpt-4.1-mini',
+  claude: 'claude-haiku-5-5',
+};
+
+const DEPRECATED_GEMINI_MODELS = new Set(['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-1.5-flash', 'gemini-1.5-pro']);
+const DEPRECATED_CLAUDE_MODELS = new Set(['claude-3-5-haiku-latest', 'claude-3-7-sonnet-latest']);
+
+export function getDefaultAISettings(): AISettings {
+  return {
+    provider: 'gemini',
+    keys: {
+      gemini: '',
+      openai: '',
+      claude: '',
+    },
+    models: { ...DEFAULT_MODELS },
+  };
 }
 
 export function loadAISettings(): AISettings {
+  const defaults = getDefaultAISettings();
   try {
     const raw = localStorage.getItem(AI_SETTINGS_KEY);
-    if (!raw) return { apiKey: '', model: 'gemini-2.5-flash' };
-    const parsed = JSON.parse(raw) as Partial<AISettings>;
-    return {
-      apiKey: parsed.apiKey ?? '',
-      model: parsed.model || 'gemini-2.5-flash',
-    };
+    if (raw) {
+      const parsed = JSON.parse(raw) as Partial<AISettings>;
+      return {
+        provider:
+          parsed.provider === 'openai' || parsed.provider === 'claude' || parsed.provider === 'gemini'
+            ? parsed.provider
+            : 'gemini',
+        keys: {
+          gemini: parsed.keys?.gemini ?? '',
+          openai: parsed.keys?.openai ?? '',
+          claude: parsed.keys?.claude ?? '',
+        },
+        models: {
+          gemini:
+            !parsed.models?.gemini || DEPRECATED_GEMINI_MODELS.has(parsed.models.gemini)
+              ? DEFAULT_MODELS.gemini
+              : parsed.models.gemini,
+          openai: parsed.models?.openai || DEFAULT_MODELS.openai,
+          claude:
+            !parsed.models?.claude || DEPRECATED_CLAUDE_MODELS.has(parsed.models.claude)
+              ? DEFAULT_MODELS.claude
+              : parsed.models.claude,
+        },
+      };
+    }
+
+    // Migrate legacy v1 Gemini-only settings seamlessly
+    const legacyRaw = localStorage.getItem(LEGACY_AI_SETTINGS_KEY);
+    if (legacyRaw) {
+      const legacy = JSON.parse(legacyRaw) as { apiKey?: string; model?: string };
+      return {
+        provider: 'gemini',
+        keys: {
+          gemini: legacy.apiKey ?? '',
+          openai: '',
+          claude: '',
+        },
+        models: {
+          ...DEFAULT_MODELS,
+          gemini: legacy.model || DEFAULT_MODELS.gemini,
+        },
+      };
+    }
+    return defaults;
   } catch {
-    return { apiKey: '', model: 'gemini-2.5-flash' };
+    return defaults;
   }
 }
 
@@ -120,6 +183,22 @@ export function loadFrenchMode(): boolean {
 export function saveFrenchMode(enabled: boolean): void {
   try {
     localStorage.setItem(FRENCH_MODE_KEY, enabled ? 'true' : 'false');
+  } catch {
+    // ignore
+  }
+}
+
+export function hasSeenCourseOnboarding(): boolean {
+  try {
+    return localStorage.getItem(ONBOARDING_SEEN_KEY) === 'true';
+  } catch {
+    return false;
+  }
+}
+
+export function markCourseOnboardingSeen(): void {
+  try {
+    localStorage.setItem(ONBOARDING_SEEN_KEY, 'true');
   } catch {
     // ignore
   }

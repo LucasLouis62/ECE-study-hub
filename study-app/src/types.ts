@@ -116,12 +116,14 @@ export type ActiveTab =
   | 'cheatsheet'
   | 'tutor';
 
+export type AIProvider = 'gemini' | 'openai' | 'claude';
+
 export interface ChatMessage {
   id: string;
   role: 'user' | 'assistant';
   content: string;
   sources?: { title: string; chapterTitle: string; fileId: string }[];
-  mode?: 'gemini' | 'offline';
+  mode?: AIProvider | 'offline';
   timestamp: number;
 }
 
@@ -150,6 +152,8 @@ export interface SubjectBundle {
   accent: string;
   icon: 'database' | 'barchart' | 'cpu' | 'brain' | 'shield' | 'cloud' | 'network';
   status: 'active' | 'coming_soon';
+  isCustom?: boolean;
+  createdAt?: number;
   topics: string[];
   chapters: ChapterMeta[];
   summariesEn: ChapterSummary[];

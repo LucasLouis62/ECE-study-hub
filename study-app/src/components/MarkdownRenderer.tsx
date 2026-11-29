@@ -1,7 +1,9 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
+import remarkMath from 'remark-math';
 import rehypeRaw from 'rehype-raw';
+import rehypeKatex from 'rehype-katex';
 import rehypeHighlight from 'rehype-highlight';
 import rehypeSlug from 'rehype-slug';
 import { Check, Copy, X, ZoomIn } from 'lucide-react';
@@ -9,6 +11,35 @@ import { Check, Copy, X, ZoomIn } from 'lucide-react';
 interface MarkdownRendererProps {
   content: string;
   compact?: boolean;
+}
+
+/**
+ * Normalizes LaTeX delimiters (\[...\] / \(...\)) and escapes currency dollar signs
+ * outside fenced/inline code so remark-math renders real equations cleanly without
+ * mis-parsing prices like "$10,000+" or "100 k$".
+ */
+function preprocessMarkdownMath(raw: string): string {
+  // Split out fenced code blocks (```...```) and inline code (`...`) so code is never touched
+  const segments = raw.split(/(```[\s\S]*?```|`[^`\n]+`)/g);
+  return segments
+    .map((seg, i) => {
+      if (i % 2 === 1) return seg; // Code segment — leave untouched
+
+      let s = seg;
+      // Convert LaTeX block \[ ... \] -> $$ ... $$
+      s = s.replace(/\\\[([\s\S]+?)\\\]/g, (_m, inner: string) => `\n$$\n${inner.trim()}\n$$\n`);
+      // Convert LaTeX inline \( ... \) -> $...$
+      s = s.replace(/\\\((.+?)\\\)/g, (_m, inner: string) => `$${inner.trim()}$`);
+      // Escape French suffix currency like "100 k$", "10 k$+", "1,5 T$", "1 500 Md$"
+      s = s.replace(/(\d(?:\s*(?:k|K|M|B|T|Md)))\$/g, '$1\\$');
+      // Escape English prefix currency like "$10,000+", "$100,000", "$1.5T", "$2.50", "$100"
+      s = s.replace(
+        /(^|[\s(>–—-])\$(\d+(?:[.,]\d+)*(?:[kKMBT]\b|\+(?=[\s,.;:)|]|$)|(?=[\s,.;:)|]|$)))/g,
+        '$1\\$$2'
+      );
+      return s;
+    })
+    .join('');
 }
 
 function CodeBlock({
@@ -78,6 +109,7 @@ function CodeBlock({
 
 export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({ content, compact }) => {
   const [zoomImg, setZoomImg] = useState<{ src: string; alt: string } | null>(null);
+  const processedContent = useMemo(() => preprocessMarkdownMath(content), [content]);
 
   return (
     <>
@@ -87,8 +119,13 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({ content, com
         } prose-headings:scroll-mt-24 prose-headings:font-bold prose-a:text-indigo-600 dark:prose-a:text-indigo-400 prose-a:no-underline hover:prose-a:underline prose-blockquote:border-l-indigo-500 prose-blockquote:bg-indigo-50/50 dark:prose-blockquote:bg-indigo-950/30 prose-blockquote:py-1 prose-blockquote:px-4 prose-blockquote:rounded-r-lg`}
       >
         <ReactMarkdown
-          remarkPlugins={[remarkGfm]}
-          rehypePlugins={[rehypeRaw, rehypeSlug, [rehypeHighlight, { ignoreMissing: true }]]}
+          remarkPlugins={[remarkGfm, remarkMath]}
+          rehypePlugins={[
+            rehypeRaw,
+            rehypeSlug,
+            [rehypeKatex, { strict: false, throwOnError: false }],
+            [rehypeHighlight, { ignoreMissing: true }],
+          ]}
           components={{
             code: CodeBlock as never,
             img: ({ src, alt, ...props }) => (
@@ -128,7 +165,7 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({ content, com
             ),
           }}
         >
-          {content}
+          {processedContent}
         </ReactMarkdown>
       </div>
 
