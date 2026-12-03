@@ -63,24 +63,30 @@ export const SubjectsPortalView: React.FC<SubjectsPortalViewProps> = ({
   }, [progress.examDate]);
 
   const subjectCards = useMemo(() => {
+    const readFiles = Array.isArray(progress.readFiles) ? progress.readFiles : [];
+    const fcMap = progress.flashcards || {};
+    const mcqMap = progress.mcqHistory || {};
+
     return subjects.map((subj, idx) => {
       const files = allFiles.filter((f) => f.subjectId === subj.id);
       const courseFiles = files.filter((f) => f.kind === 'course');
-      const readCourseCount = courseFiles.filter((f) => progress.readFiles.includes(f.id)).length;
+      const readCourseCount = courseFiles.filter((f) => readFiles.includes(f.id)).length;
+      const cardsList = Array.isArray(subj.flashcards) ? subj.flashcards : [];
+      const mcqsList = Array.isArray(subj.mcqs) ? subj.mcqs : [];
 
-      const cardsMastered = subj.flashcards.filter((c) => {
-        const p = progress.flashcards[c.id];
+      const cardsMastered = cardsList.filter((c) => {
+        const p = fcMap[c.id];
         return p && (p.rating === 'good' || p.rating === 'easy');
       }).length;
 
-      const mcqAttempts = subj.mcqs.filter((m) => progress.mcqHistory[m.id]);
-      const mcqRight = mcqAttempts.filter((m) => progress.mcqHistory[m.id]?.correct).length;
+      const mcqAttempts = mcqsList.filter((m) => mcqMap[m.id]);
+      const mcqRight = mcqAttempts.filter((m) => mcqMap[m.id]?.correct).length;
       const mcqPct = mcqAttempts.length ? Math.round((mcqRight / mcqAttempts.length) * 100) : null;
 
       const readiness = Math.round(
         (courseFiles.length ? (readCourseCount / courseFiles.length) * 30 : 0) +
-          (subj.flashcards.length ? (cardsMastered / subj.flashcards.length) * 35 : 0) +
-          (subj.mcqs.length ? (mcqRight / subj.mcqs.length) * 35 : 0)
+          (cardsList.length ? (cardsMastered / cardsList.length) * 35 : 0) +
+          (mcqsList.length ? (mcqRight / mcqsList.length) * 35 : 0)
       );
 
       return {
@@ -90,9 +96,9 @@ export const SubjectsPortalView: React.FC<SubjectsPortalViewProps> = ({
         readCourseCount,
         courseCount: courseFiles.length,
         cardsMastered,
-        cardsTotal: subj.flashcards.length,
+        cardsTotal: cardsList.length,
         mcqDone: mcqAttempts.length,
-        mcqTotal: subj.mcqs.length,
+        mcqTotal: mcqsList.length,
         mcqPct,
         readiness,
       };
@@ -279,7 +285,7 @@ export const SubjectsPortalView: React.FC<SubjectsPortalViewProps> = ({
                     {/* Details */}
                     <div className="p-5 space-y-4">
                       <div className="flex flex-wrap gap-1.5">
-                        {subj.topics.map((t) => (
+                        {(subj.topics || []).map((t) => (
                           <span
                             key={t}
                             className="text-[11px] px-2 py-0.5 rounded-xs bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300"

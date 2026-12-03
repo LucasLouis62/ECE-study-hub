@@ -5,6 +5,7 @@ import {
   BookOpen,
   Calendar,
   CheckCircle2,
+  Compass,
   FileText,
   Flame,
   Layers,
@@ -138,6 +139,15 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             </h1>
             <p className="text-sm text-slate-300 leading-relaxed">{subject.description}</p>
             <div className="flex flex-wrap gap-2.5 pt-2">
+              {subject.id === 'big-data' && (
+                <button
+                  type="button"
+                  onClick={() => onNavigate('exam-focus')}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xs bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition cursor-pointer"
+                >
+                  <Compass className="w-4 h-4" /> Focus for Exam
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => onNavigate('mcq')}

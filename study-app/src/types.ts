@@ -109,6 +109,7 @@ export interface ExamRecord {
 
 export type ActiveTab =
   | 'dashboard'
+  | 'exam-focus'
   | 'reader'
   | 'summaries'
   | 'flashcards'

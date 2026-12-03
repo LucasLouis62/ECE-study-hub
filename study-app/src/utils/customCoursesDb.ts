@@ -39,11 +39,61 @@ function openDB(): Promise<IDBDatabase> {
 }
 
 /**
+ * Sanitizes any custom course record loaded from IndexedDB so older or partial
+ * records can never crash React on mount/re-render.
+ */
+function sanitizeCustomCourseRecord(raw: unknown): CustomCourseRecord | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const rec = raw as Partial<CustomCourseRecord>;
+  if (!rec.subject || typeof rec.subject !== 'object') return null;
+
+  const s = rec.subject as Partial<SubjectBundle>;
+  const id = typeof rec.id === 'string' && rec.id ? rec.id : typeof s.id === 'string' && s.id ? s.id : '';
+  if (!id) return null;
+
+  const summariesEn = Array.isArray(s.summariesEn) ? s.summariesEn : [];
+  const chapters = Array.isArray(s.chapters) ? s.chapters : [];
+  const name = typeof s.name === 'string' && s.name.trim() ? s.name : 'Custom Course';
+
+  const normalizedSubject: SubjectBundle = {
+    id,
+    slotNumber: typeof s.slotNumber === 'number' ? s.slotNumber : 6,
+    name,
+    shortName: typeof s.shortName === 'string' && s.shortName.trim() ? s.shortName : name.slice(0, 18),
+    description: typeof s.description === 'string' ? s.description : '',
+    accent: typeof s.accent === 'string' && s.accent.trim() ? s.accent : 'from-indigo-500 to-violet-600',
+    icon: s.icon || 'brain',
+    status: 'active',
+    isCustom: true,
+    createdAt: typeof s.createdAt === 'number' ? s.createdAt : Date.now(),
+    topics: Array.isArray(s.topics) ? s.topics.filter((t): t is string => typeof t === 'string') : [],
+    chapters,
+    summariesEn,
+    summariesFr: Array.isArray(s.summariesFr) && s.summariesFr.length > 0 ? s.summariesFr : summariesEn,
+    coursesFr: s.coursesFr && typeof s.coursesFr === 'object' ? s.coursesFr : {},
+    flashcards: Array.isArray(s.flashcards) ? s.flashcards : [],
+    mcqs: Array.isArray(s.mcqs) ? s.mcqs : [],
+    starterPrompts: Array.isArray(s.starterPrompts) ? s.starterPrompts : [],
+  };
+
+  const files = Array.isArray(rec.files) ? rec.files.filter((f): f is CourseFile => Boolean(f && typeof f === 'object')) : [];
+
+  return {
+    id,
+    subject: normalizedSubject,
+    files,
+    pdfBlobs: rec.pdfBlobs && typeof rec.pdfBlobs === 'object' ? rec.pdfBlobs : undefined,
+    createdAt: typeof rec.createdAt === 'number' ? rec.createdAt : Date.now(),
+  };
+}
+
+/**
  * Hydrates stored PDF Blobs into live browser object URLs so "Original PDF" works offline.
  */
 export function hydrateCustomCourseFiles(record: CustomCourseRecord): CourseFile[] {
   const blobs = record.pdfBlobs || {};
-  return record.files.map((file) => {
+  const list = Array.isArray(record.files) ? record.files : [];
+  return list.map((file) => {
     const blob = blobs[file.id];
     if (blob instanceof Blob) {
       return {
@@ -66,7 +116,10 @@ export async function loadAllCustomCourses(): Promise<CustomCourseRecord[]> {
       const store = tx.objectStore(STORE_NAME);
       const req = store.getAll();
       req.onsuccess = () => {
-        const records = (req.result as CustomCourseRecord[]) || [];
+        const rawList = Array.isArray(req.result) ? req.result : [];
+        const records = rawList
+          .map(sanitizeCustomCourseRecord)
+          .filter((r): r is CustomCourseRecord => Boolean(r));
         records.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
         resolve(records);
       };
